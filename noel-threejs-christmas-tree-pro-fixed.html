@@ -9,9 +9,9 @@
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030711;color:#f5f1e8;font-family:Inter,"PingFang SC","Microsoft YaHei",sans-serif}
 #scene{position:fixed;inset:0}canvas{display:block}.vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 24%,rgba(1,4,12,.22) 66%,rgba(1,4,12,.82) 120%)}
 header{position:fixed;top:28px;left:38px;right:38px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}.tree-brand{font-size:10px;letter-spacing:.34em;color:#d9c99f}.status{font-size:9px;letter-spacing:.2em;color:#8295a9}
-.hero{position:fixed;left:7vw;top:25%;max-width:310px;pointer-events:none}.eyebrow{font-size:10px;letter-spacing:.16em;color:var(--gold);margin-bottom:19px}
-.hero h1{font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-weight:400;font-size:clamp(42px,5.4vw,74px);line-height:1.1;letter-spacing:0;margin:0 0 22px}.hero h1 span{display:block;color:#d8c28e;font-style:normal}
-.sub{font-size:11px;line-height:2;letter-spacing:.07em;color:#9ba8b8;max-width:255px}
+.hero{position:fixed;left:0;right:0;top:24px;text-align:center;pointer-events:none}
+.hero h1{font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-weight:400;font-size:clamp(28px,3.8vw,46px);line-height:1.1;letter-spacing:.06em;margin:0;white-space:nowrap}.hero h1 span{display:inline;color:#d8c28e;font-style:normal}
+.sub{font-size:11px;line-height:1.8;letter-spacing:.07em;color:#9ba8b8;margin-top:8px}
 .controls{position:fixed;left:38px;bottom:30px;display:flex;gap:5px;align-items:center;padding:0;border:0;background:transparent;box-shadow:none;white-space:nowrap;z-index:5}
 .controls button{display:none}
 button{border:1px solid transparent;background:transparent;color:#b8c3d0;padding:10px 13px;border-radius:999px;font-size:9px;letter-spacing:.1em;cursor:pointer;transition:.25s}
@@ -32,7 +32,7 @@ button:hover{color:#fff;border-color:#d8c28e66;background:#d8c28e12}button.activ
 .intro__btn--main:hover{background:linear-gradient(135deg,#e8d19c,#ac8852)}
 #photoInput{display:none}#camera{position:fixed;right:24px;top:70px;width:150px;border:1px solid #d9c28e55;border-radius:12px;opacity:.0;transform:scaleX(-1);pointer-events:none;transition:.3s}#camera.visible{opacity:.7}
 #toast{position:fixed;left:50%;top:82px;transform:translateX(-50%);padding:10px 16px;border:1px solid #d9c28e44;border-radius:99px;background:#08101dcc;color:#e7d5a8;font-size:10px;letter-spacing:.08em;opacity:0;transition:.3s;pointer-events:none}#toast.show{opacity:1}
-@media(max-width:760px){header{top:18px;left:18px;right:18px}.hero{left:7vw;top:15%;max-width:230px}.hero h1{font-size:46px;line-height:1.15}.sub{font-size:10px}.controls{left:18px;bottom:18px;max-width:96vw}.controls button{padding:9px 10px;font-size:8px}.tree-hint{display:none}.corner{left:18px;bottom:88px}#camera{width:105px;right:12px;top:58px}}
+@media(max-width:760px){header{top:18px;left:18px;right:18px}.hero{left:8px;right:8px;top:16px}.hero h1{font-size:30px;line-height:1.15;margin-top:0}.sub{margin-top:8px;max-width:none;font-size:10px}.sub{font-size:10px}.controls{left:18px;bottom:18px;max-width:96vw}.controls button{padding:9px 10px;font-size:8px}.tree-hint{display:none}.corner{left:18px;bottom:88px}#camera{width:105px;right:12px;top:58px}}
 
 /* ==================== 情话申请书答题层（作用域隔离） ==================== */
 #quiz{display:none;position:relative;z-index:30;min-height:100vh;min-height:100svh}
@@ -473,7 +473,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
     </div>
   </div>
 </div>
-<section class="hero"><div class="eyebrow">MERRY CHRISTMAS · 圣诞快乐</div><h1>圣诞 <span>快乐</span></h1><div class="sub">今夜把星星挂满枝头，把祝福藏进光芒。<br>愿你有人可爱，有梦可做，有个冬天足够温暖。</div></section>
+<section class="hero"><h1>圣诞 <span>快乐</span></h1><div class="sub">今夜把星星挂满枝头，把祝福藏进光芒。<br>愿你有人可爱，有梦可做，有个冬天足够温暖。</div></section>
 <div class="tree-hint">DRAG TO ROTATE · SCROLL TO ZOOM<br>PINCH TO GATHER · OPEN HAND TO SCATTER</div>
 <video id="camera" autoplay playsinline muted></video><div id="toast"></div><input id="photoInput" type="file" accept="image/*" multiple>
 <nav class="controls">
@@ -601,7 +601,7 @@ function addPhoto(file){
    card.position.set(Math.cos(a)*r,.55+t*5,Math.sin(a)*r);card.lookAt(camera.position);
    const frame=new THREE.Mesh(frameGeo,frameMat);card.add(frame);
    const picture=new THREE.Mesh(new THREE.PlaneGeometry(.54,.68),new THREE.MeshBasicMaterial({map:tex}));picture.position.z=.026;card.add(picture);
-   card.userData.home=card.position.clone();card.userData.scatter=new THREE.Vector3((Math.random()-.5)*9,Math.random()*7,(Math.random()-.5)*8);root.add(card);photoObjects.push(card);URL.revokeObjectURL(url);
+   card.userData.home=card.position.clone();card.userData.scatter=new THREE.Vector3((Math.random()-.5)*9,.8+Math.random()*3.6,(Math.random()-.5)*8);root.add(card);photoObjects.push(card);URL.revokeObjectURL(url);
    resolve();
   };
   img.onerror=()=>resolve();
