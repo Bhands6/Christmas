@@ -3,3 +3,6 @@
 
 # WorkBuddy 工作区数据
 .workbuddy/
+
+# 部署生成的应用标记
+*.genie
