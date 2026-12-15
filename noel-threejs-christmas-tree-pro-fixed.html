@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NOËL — A Living Christmas Tree</title>
+<title>圣诞快乐 · 情话答题</title>
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
 <style>
 :root{color-scheme:dark;--gold:#e9c77b;--ice:#a9e9ff;--muted:#9ba8b8}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030711;color:#f5f1e8;font-family:Inter,"PingFang SC","Microsoft YaHei",sans-serif}
@@ -32,6 +33,8 @@ button:hover{color:#fff;border-color:#d8c28e66;background:#d8c28e12}button.activ
 .intro__btn--main:hover{background:linear-gradient(135deg,#e8d19c,#ac8852)}
 #photoInput{display:none}#camera{position:fixed;right:24px;top:70px;width:150px;border:1px solid #d9c28e55;border-radius:12px;opacity:.0;transform:scaleX(-1);pointer-events:none;transition:.3s}#camera.visible{opacity:.7}
 #toast{position:fixed;left:50%;top:82px;transform:translateX(-50%);padding:10px 16px;border:1px solid #d9c28e44;border-radius:99px;background:#08101dcc;color:#e7d5a8;font-size:10px;letter-spacing:.08em;opacity:0;transition:.3s;pointer-events:none}#toast.show{opacity:1}
+#musicBtn{position:fixed;right:38px;top:22px;z-index:6;width:36px;height:36px;display:grid;place-items:center;border:1px solid rgba(217,194,142,.45);border-radius:50%;background:rgba(8,14,27,.7);backdrop-filter:blur(10px);color:#e7d5a8;font-size:15px;cursor:pointer;transition:.25s;-webkit-tap-highlight-color:transparent}
+#musicBtn:hover{background:rgba(217,194,142,.2);transform:scale(1.08)}#musicBtn.off{opacity:.5;font-size:13px}
 @media(max-width:760px){header{top:18px;left:18px;right:18px}.hero{left:8px;right:8px;top:16px}.hero h1{font-size:30px;line-height:1.15;margin-top:0}.sub{margin-top:8px;max-width:none;font-size:10px}.sub{font-size:10px}.controls{left:18px;bottom:18px;max-width:96vw}.controls button{padding:9px 10px;font-size:8px}.tree-hint{display:none}.corner{left:18px;bottom:88px}#camera{width:105px;right:12px;top:58px}}
 
 /* ==================== 情话申请书答题层（作用域隔离） ==================== */
@@ -475,7 +478,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
 </div>
 <section class="hero"><h1>圣诞 <span>快乐</span></h1><div class="sub">今夜把星星挂满枝头，把祝福藏进光芒。<br>愿你有人可爱，有梦可做，有个冬天足够温暖。</div></section>
 <div class="tree-hint">DRAG TO ROTATE · SCROLL TO ZOOM<br>PINCH TO GATHER · OPEN HAND TO SCATTER</div>
-<video id="camera" autoplay playsinline muted></video><div id="toast"></div><input id="photoInput" type="file" accept="image/*" multiple>
+<video id="camera" autoplay playsinline muted></video><div id="toast"></div><button id="musicBtn" type="button" title="背景音乐">♪</button><audio id="bgm" src="jingle-bells.mp3" loop preload="auto"></audio><input id="photoInput" type="file" accept="image/*" multiple>
 <nav class="controls">
 <button id="gather" class="active">GATHER</button><button id="burst">SCATTER</button><button id="lights">LIGHTS ON</button><button id="snow">SNOW: ON</button><button id="photos">ADD PHOTOS</button><button id="gesture">HAND CONTROL</button><button id="reset">RESET</button>
 </nav>
@@ -618,8 +621,8 @@ function beginWithPhotos(e){
   });
 }
 document.querySelector('#photoInput').addEventListener('change',beginWithPhotos);
-document.querySelector('#introAdd').onclick=()=>document.querySelector('#photoInput').click();
-document.querySelector('#introSkip').onclick=()=>{introEl.classList.remove('show');startFlow()};
+document.querySelector('#introAdd').onclick=()=>{startMusic();document.querySelector('#photoInput').click()};
+document.querySelector('#introSkip').onclick=()=>{startMusic();introEl.classList.remove('show');startFlow()};
 // State and interaction.
 let scattered=false,lightsOn=true,snowOn=true,rotation=0,targetRotation=0,rotX=0,zoom=14.6,dragging=false,lastX=0,lastY=0,quizMode=false;
 let focusPhoto=null,photoCursor=0,flowRunning=false;
@@ -655,6 +658,24 @@ window.__showQuiz=()=>setQuizMode(true);
 window.__hideQuiz=()=>setQuizMode(false);
 window.__exitQuiz=()=>setQuizMode(false);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+// ---- 圣诞背景音乐：本地 MP3 循环播放 ----
+const bgm=document.querySelector('#bgm');
+let musicOn=true;
+bgm.volume=.5;
+function startMusic(){
+  if(!musicOn)return;
+  const p=bgm.play();
+  if(p&&p.catch)p.catch(()=>{}); // 浏览器可能拦截，用户点按钮可重试
+}
+function toggleMusic(){
+  musicOn=!musicOn;
+  const btn=document.querySelector('#musicBtn');
+  btn.classList.toggle('off',!musicOn);
+  btn.textContent=musicOn?'♪':'♪̸';
+  if(musicOn)startMusic();else bgm.pause();
+}
+document.querySelector('#musicBtn').addEventListener('click',toggleMusic);
 
 // 照片放大展示 3 秒后缩回，树全程继续旋转；取完即止，最多 5 张
 async function showNextPhoto(){
