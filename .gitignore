@@ -1,0 +1,5 @@
+# 开发过程中的快照备份
+*.bak*.html
+
+# WorkBuddy 工作区数据
+.workbuddy/
